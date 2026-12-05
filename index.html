@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jupixels Arcade</title>
-<meta name="description" content="Spin the Jupixels Arcade game selector, pick a machine and press start.">
+<title>Arcade</title>
+<meta name="description" content="Spin the arcade game selector, pick a machine and press start.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -322,7 +322,7 @@
 
 <!-- top bar -->
 <div id="top">
-  <div class="brand">JUPIXELS<br><span>ARCADE</span></div>
+  <div class="brand">ARCADE</div>
   <nav id="cats" role="tablist" aria-label="Game categories"></nav>
   <div class="topbtns">
     <button class="chip" id="ideaBtn" type="button" title="Ideas &amp; bugs">💡<span class="lbl"> IDEAS &amp; BUGS</span></button>
@@ -362,7 +362,7 @@
 <!-- loading screen (also says so if 3D can't run here) -->
 <div id="loading" class="overlay">
   <div class="panel">
-    <h1>JUPIXELS<br>ARCADE</h1>
+    <h1>ARCADE</h1>
     <div class="loadtxt" id="loadTxt">LOADING…</div>
     <div class="err" id="err" hidden></div>
     <button class="btn" id="loadList" type="button" hidden>OPEN GAME LIST</button>
@@ -468,22 +468,22 @@
   //   update: '...'    hypes a big update (updateIcon / updateNote are optional).
   //   warning: true    players must read and accept a content warning before it opens.
   window.GAMES = [
-    { title: 'Sled Rider',       url: 'https://noodlerocket.github.io/snowrider/',         color: '#7fd4ff', scene: 'sled',      cats: ['action'],   isNew: true, desc: 'Sled down an endless snowy mountain. Steer around trees and rocks, hit the ramps, grab gifts and spend them on new sleds.' },
-    { title: 'Ramped Up',        url: 'https://noodlerocket.github.io/rampedup/',          color: '#b8ff2e', scene: 'bmx',       cats: ['action'],   desc: 'Open-world BMX: pull tricks off dirt jumps, a mega ramp and a downhill trail.' },
-    { title: 'WW2 Strategy',     url: 'https://noodlerocket.github.io/ww2-strategy-game/', color: '#c9b46b', scene: 'ww2',       cats: ['strategy'], featured: true, desc: 'A map that covers the WHOLE WORLD. Command your forces across every continent and ocean.' },
-    { title: 'Frontline',        url: 'https://noodlerocket.github.io/frontline/',         color: '#a6e05a', scene: 'frontline', cats: ['strategy'], featured: true, desc: 'Modern warfare RTS. Command infantry, armor, artillery, air and naval forces and fight for strategic points: online 1v1, 2v2 or free-for-all, or solo against the AI.' },
-    { title: 'Star Conquest',    url: 'https://noodlerocket.github.io/starconquest/',      color: '#9a7bff', scene: 'star',      cats: ['strategy'], featured: true, desc: 'Conquer the frontier. Mine and trade to build your fortune and fleet, destroy the drone hives to free all 18 systems, and silence the Choir at Terminus, the last system.' },
-    { title: 'Minercraft',       url: 'https://noodlerocket.github.io/minercraft/',        color: '#5bd16a', scene: 'miner',     cats: ['build'],    featured: true, desc: 'Dig deep. Build big.' },
-    { title: 'Tiny Tees',        url: 'https://noodlerocket.github.io/minigolf/',          color: '#ffd34e', scene: 'golf',      cats: ['action'],   desc: 'Mini golf. Sink every hole in as few putts as you can.' },
-    { title: 'Eyes Up Front',    url: 'https://noodlerocket.github.io/eyesupfront/',       color: '#7cc8ff', scene: 'classroom', cats: ['horror'],   desc: "Horror in a classroom. Stay on your laptop, but don't get caught." },
-    { title: 'Terrarium',        url: 'https://noodlerocket.github.io/terrarium/',         color: '#7bd88f', scene: 'terrarium', cats: ['build'],    desc: 'Grow a tiny voxel civilization inside a glass tank.' },
-    { title: 'Ashgrove',         url: 'https://noodlerocket.github.io/ashgrove/',          color: '#c8202a', scene: 'horror',    cats: ['horror'],   warning: true, desc: 'Horror. Something is waiting in the old hospital.' },
-    { title: 'Limspace',         url: 'https://noodlerocket.github.io/limspace/',          color: '#7cf0b0', scene: 'limspace',  cats: ['horror'],   desc: 'Found footage. Play the unlabeled tape and explore an empty, silent place in the dark, with only your night vision. Headphones recommended.' },
-    { title: '3D Boxing',        url: 'https://noodlerocket.github.io/3d-boxing/',         color: '#ffcf4a', scene: 'boxing',    cats: ['action'],   desc: 'Gloves up. Throw hands.' },
-    { title: 'Geneva Game',      url: 'https://noodlerocket.github.io/genevagame/',        color: '#ff6b5b', scene: 'knight',    cats: ['action'],   desc: 'Draw your sword, brave knight.' },
-    { title: 'Pressure Washing', url: 'https://noodlerocket.github.io/pressurewashing/',   color: '#6cc4ff', scene: 'wash',      cats: ['build'],    desc: 'Blast away the grime.' },
-    { title: 'Fluid Lab',        url: 'https://noodlerocket.github.io/fluidlab/',          color: '#3ad6c4', scene: 'fluid',     cats: ['labs'],     desc: 'Simulate how fluids flow and swirl.' },
-    { title: 'Friction Lab',     url: 'https://noodlerocket.github.io/frictionlab/',       color: '#ff9a3c', scene: 'friction',  cats: ['labs'],     desc: 'Test how things slide.' },
+    { title: 'Sled Rider',       url: 'https://tuff-stuff.github.io/snowrider/',           color: '#7fd4ff', scene: 'sled',      cats: ['action'],   isNew: true, desc: 'Sled down an endless snowy mountain. Steer around trees and rocks, hit the ramps, grab gifts and spend them on new sleds.' },
+    { title: 'Ramped Up',        url: 'https://tuff-stuff.github.io/rampedup/',            color: '#b8ff2e', scene: 'bmx',       cats: ['action'],   desc: 'Open-world BMX: pull tricks off dirt jumps, a mega ramp and a downhill trail.' },
+    { title: 'WW2 Strategy',     url: 'https://tuff-stuff.github.io/ww2-strategy-game/',   color: '#c9b46b', scene: 'ww2',       cats: ['strategy'], featured: true, desc: 'A map that covers the WHOLE WORLD. Command your forces across every continent and ocean.' },
+    { title: 'Frontline',        url: 'https://tuff-stuff.github.io/frontline/',           color: '#a6e05a', scene: 'frontline', cats: ['strategy'], featured: true, desc: 'Modern warfare RTS. Command infantry, armor, artillery, air and naval forces and fight for strategic points: online 1v1, 2v2 or free-for-all, or solo against the AI.' },
+    { title: 'Star Conquest',    url: 'https://tuff-stuff.github.io/starconquest/',        color: '#9a7bff', scene: 'star',      cats: ['strategy'], featured: true, desc: 'Conquer the frontier. Mine and trade to build your fortune and fleet, destroy the drone hives to free all 18 systems, and silence the Choir at Terminus, the last system.' },
+    { title: 'Minercraft',       url: 'https://tuff-stuff.github.io/minercraft/',          color: '#5bd16a', scene: 'miner',     cats: ['build'],    featured: true, desc: 'Dig deep. Build big.' },
+    { title: 'Tiny Tees',        url: 'https://tuff-stuff.github.io/minigolf/',            color: '#ffd34e', scene: 'golf',      cats: ['action'],   desc: 'Mini golf. Sink every hole in as few putts as you can.' },
+    { title: 'Eyes Up Front',    url: 'https://tuff-stuff.github.io/eyesupfront/',         color: '#7cc8ff', scene: 'classroom', cats: ['horror'],   desc: "Horror in a classroom. Stay on your laptop, but don't get caught." },
+    { title: 'Terrarium',        url: 'https://tuff-stuff.github.io/terrarium/',           color: '#7bd88f', scene: 'terrarium', cats: ['build'],    desc: 'Grow a tiny voxel civilization inside a glass tank.' },
+    { title: 'Ashgrove',         url: 'https://tuff-stuff.github.io/ashgrove/',            color: '#c8202a', scene: 'horror',    cats: ['horror'],   warning: true, desc: 'Horror. Something is waiting in the old hospital.' },
+    { title: 'Limspace',         url: 'https://tuff-stuff.github.io/limspace/',            color: '#7cf0b0', scene: 'limspace',  cats: ['horror'],   desc: 'Found footage. Play the unlabeled tape and explore an empty, silent place in the dark, with only your night vision. Headphones recommended.' },
+    { title: '3D Boxing',        url: 'https://tuff-stuff.github.io/3d-boxing/',           color: '#ffcf4a', scene: 'boxing',    cats: ['action'],   desc: 'Gloves up. Throw hands.' },
+    { title: 'Geneva Game',      url: 'https://tuff-stuff.github.io/genevagame/',          color: '#ff6b5b', scene: 'knight',    cats: ['action'],   desc: 'Draw your sword, brave knight.' },
+    { title: 'Pressure Washing', url: 'https://tuff-stuff.github.io/pressurewashing/',     color: '#6cc4ff', scene: 'wash',      cats: ['build'],    desc: 'Blast away the grime.' },
+    { title: 'Fluid Lab',        url: 'https://tuff-stuff.github.io/fluidlab/',            color: '#3ad6c4', scene: 'fluid',     cats: ['labs'],     desc: 'Simulate how fluids flow and swirl.' },
+    { title: 'Friction Lab',     url: 'https://tuff-stuff.github.io/frictionlab/',         color: '#ff9a3c', scene: 'friction',  cats: ['labs'],     desc: 'Test how things slide.' },
   ];
 
   // ---------- categories (the tabs along the top, in this order) ----------
@@ -665,7 +665,7 @@
       const payload = {
         access_key: WEB3FORMS_KEY,
         subject: kind === 'bug' ? '🐛 Bug report: ' + game : '💡 New game idea: ' + game,
-        from_name: 'Jupixels Arcade Idea Machine',
+        from_name: 'Arcade Idea Machine',
         game_name: game,
         type: kind === 'bug' ? 'Bug report' : 'Game idea',
         [kind === 'bug' ? 'bug' : 'idea']: idea,
