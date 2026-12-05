@@ -474,6 +474,7 @@
   //   update: '...'    hypes a big update (updateIcon / updateNote are optional).
   //   warning: true    players must read and accept a content warning before it opens.
   window.GAMES = [
+    { title: 'Chess',            url: 'https://tuff-stuff.github.io/chess/',               color: '#ff8fc7', scene: 'chess',     cats: ['strategy'], isNew: true, desc: 'Live online chess at any speed. Climb the leaderboard, run tournaments, or take on seven bots, then let Coach Juniper review every move.' },
     { title: 'Sled Rider',       url: 'https://tuff-stuff.github.io/snowrider/',           color: '#7fd4ff', scene: 'sled',      cats: ['action'],   isNew: true, desc: 'Sled down an endless snowy mountain. Steer around trees and rocks, hit the ramps, grab gifts and spend them on new sleds.' },
     { title: 'Ramped Up',        url: 'https://tuff-stuff.github.io/rampedup/',            color: '#b8ff2e', scene: 'bmx',       cats: ['action'],   desc: 'Open-world BMX: pull tricks off dirt jumps, a mega ramp and a downhill trail.' },
     { title: 'WW2 Strategy',     url: 'https://tuff-stuff.github.io/ww2-strategy-game/',   color: '#c9b46b', scene: 'ww2',       cats: ['strategy'], featured: true, desc: 'A map that covers the WHOLE WORLD. Command your forces across every continent and ocean.' },
@@ -971,6 +972,29 @@ function T(c, s, x, y, col, align = 'center') {
 }
 const blk = (c, x, y, col) => { R(c, x, y, 8, 8, col); R(c, x, y + 7, 8, 1, 'rgba(0,0,0,.22)'); R(c, x + 7, y, 1, 7, 'rgba(0,0,0,.15)'); R(c, x + 1, y + 1, 2, 1, 'rgba(255,255,255,.2)'); };
 
+// chess piece sprites: 8×8 bitmaps, outlined once into 10×10 canvases (one per piece and colour)
+const CHESS_BITS = {
+  p: ['........', '...##...', '..####..', '...##...', '..####..', '..####..', '.######.'],
+  n: ['........', '..###...', '.#####..', '##.###..', '...###..', '..####..', '.######.'],
+  b: ['...##...', '..####..', '..#.##..', '..####..', '...##...', '..####..', '.######.'],
+  r: ['........', '.#.##.#.', '.######.', '..####..', '..####..', '..####..', '.######.'],
+  q: ['#..##..#', '.######.', '..####..', '...##...', '..####..', '..####..', '.######.'],
+  k: ['...##...', '..####..', '...##...', '.######.', '..####..', '..####..', '.######.']
+};
+const chessSprites = {};
+function chessSprite(key) {   // 'wq' = white queen
+  if (chessSprites[key]) return chessSprites[key];
+  const cv = mkCanvas(10, 10), c = cv.getContext('2d'), bits = CHESS_BITS[key[1]];
+  const [fill, edge] = key[0] === 'w' ? ['#fff6e0', '#1a1423'] : ['#2a2038', '#e8e0f5'];
+  const on = (x, y) => !!bits[y] && bits[y][x] === '#';
+  for (let y = -1; y <= 8; y++) for (let x = -1; x <= 8; x++) {
+    if (on(x, y)) R(c, x + 1, y + 1, 1, 1, fill);
+    else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) R(c, x + 1, y + 1, 1, 1, edge);
+  }
+  return chessSprites[key] = cv;
+}
+const CHESS_MOVES = [['e2', 'e4'], ['e7', 'e5'], ['f1', 'c4'], ['b8', 'c6'], ['d1', 'h5'], ['g8', 'f6'], ['h5', 'f7']];   // Scholar's Mate
+
 const SCENES = {
   miner(c, t) {
     ['#5aaef0', '#6cb9f3', '#80c4f6', '#95cff8', '#aadafa', '#bfe4fc'].forEach((col, i) => R(c, 0, i * 12, 160, 12, col));
@@ -1429,6 +1453,34 @@ const SCENES = {
     st.boom = st.boom.filter(b => (b.t += 1 / 30) < .5);
     for (const b of st.boom) { const r2 = 2 + b.t * 14; c.fillStyle = `rgba(255,${180 - b.t * 200 | 0},60,${1 - b.t * 2})`; c.beginPath(); c.arc(b.x, b.y, r2, 0, 7); c.fill(); }
     // the arcade adds the title bar and PRESS START; the battle table shows just the map
+  },
+  chess(c, t) {
+    // a Scholar's Mate on loop: one move a second (each slides in .35s), then checkmate for 2.5s
+    const xy = sq => [40 + (sq.charCodeAt(0) - 97) * 10, 17 + (8 - sq[1]) * 10];
+    R(c, 0, 0, 160, 120, '#1a1423');
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) R(c, 40 + f * 10, 17 + r * 10, 10, 10, (r + f) % 2 ? '#769656' : '#eeeed2');
+    const k = t % 9.5, sec = Math.floor(k);
+    const sliding = sec < 7 && k - sec < .35 ? sec : -1;
+    const applied = Math.min(7, sliding >= 0 ? sec : sec + 1), mate = applied === 7;
+    const board = {};
+    [...'rnbqkbnr'].forEach((x, i) => { const f = 'abcdefgh'[i]; board[f + 1] = 'w' + x; board[f + 2] = 'wp'; board[f + 7] = 'bp'; board[f + 8] = 'b' + x; });
+    for (let i = 0; i < applied; i++) { const [a, b] = CHESS_MOVES[i]; board[b] = board[a]; delete board[a]; }
+    const lastMove = CHESS_MOVES[sliding >= 0 ? sliding : applied - 1];
+    if (lastMove) for (const sq of lastMove) { const [x, y] = xy(sq); R(c, x, y, 10, 10, 'rgba(246,246,105,.55)'); }
+    if (mate) { const [x, y] = xy('e8'); R(c, x, y, 10, 10, 'rgba(255,60,60,.7)'); }
+    const mover = sliding >= 0 ? CHESS_MOVES[sliding] : null;
+    for (const sq in board) if (!mover || sq !== mover[0]) { const [x, y] = xy(sq); c.drawImage(chessSprite(board[sq]), x, y); }
+    if (mover) {
+      const [ax, ay] = xy(mover[0]), [bx, by] = xy(mover[1]), e = 1 - Math.pow(1 - (k - sec) / .35, 2);
+      c.drawImage(chessSprite(board[mover[0]]), Math.round(ax + (bx - ax) * e), Math.round(ay + (by - ay) * e));
+    }
+    // clocks: each side's ticks down while it thinks
+    let tw = 0, tb = 0;
+    for (let i = 0; i < 7; i++) { const d = clamp(k - i, 0, 1) * 4; if (i % 2) tb += d; else tw += d; }
+    const clock = (secs, cx, y, on) => { R(c, cx - 18, y, 36, 12, on ? '#eeeed2' : '#2d2342'); T(c, '0:' + String(59 - Math.floor(secs)).padStart(2, '0'), cx, y + 2, on ? '#1a1423' : '#8f82ab'); };
+    clock(tb, 140, 20, !mate && applied % 2 === 1);
+    clock(tw, 20, 84, !mate && applied % 2 === 0);
+    if (mate && (k * 3) % 1 < .75) { R(c, 30, 50, 100, 14, 'rgba(8,6,14,.85)'); T(c, 'CHECKMATE!', 80, 53, '#ff8fc7'); }
   },
   soon(c, t, st) {
     if (!st.n) { st.n = mkCanvas(80, 60); st.nc = st.n.getContext('2d'); st.img = st.nc.createImageData(80, 60); }
