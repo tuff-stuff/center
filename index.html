@@ -7,7 +7,7 @@
 <meta name="description" content="Spin the arcade game selector, pick a machine and press start.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <!-- the import map must come before any module loads or preloads -->
 <script type="importmap">
 { "imports": {
@@ -22,6 +22,13 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/Pass.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
 <style>
   :root {
     --ink: #1a1423;
@@ -40,7 +47,6 @@
   body {
     background: #07050d;
     color: var(--cream);
-    font-family: "VT323", monospace;
     overflow: hidden;
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -173,7 +179,7 @@
   .opts { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 21px; color: var(--muted); }
   .opts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
   .opts input { width: 18px; height: 18px; accent-color: var(--gold); }
-  .opts select { font-family: "VT323", monospace; font-size: 19px; background: #0c0816; color: var(--cream); border: 2px solid #5b4c7a; padding: 2px 6px; }
+  .opts select { font-size: 19px; background: #0c0816; color: var(--cream); border: 2px solid #5b4c7a; padding: 2px 6px; }
   .ai { margin-top: 18px; font-size: 19px; color: #8f82ab; }
   #fade { position: fixed; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none;
           display: flex; align-items: center; justify-content: center; }
@@ -186,9 +192,9 @@
   #idea .sub { font-size: 21px; color: var(--muted); margin: 12px 0 4px; line-height: 1.05; }
   #ideaForm { display: grid; gap: 14px; margin-top: 14px; -webkit-user-select: text; user-select: text; }
   #ideaForm label { display: grid; gap: 6px; font-family: "Press Start 2P", monospace; font-size: 9px; letter-spacing: .05em; color: var(--teal); }
-  #ideaForm label small { font-family: "VT323", monospace; font-size: 17px; color: #8f82ab; letter-spacing: 0; }
+  #ideaForm label small { font-size: 17px; color: #8f82ab; letter-spacing: 0; }
   #ideaForm input, #ideaForm textarea {
-    font-family: "VT323", monospace; font-size: 22px; color: var(--cream); background: #0c0816;
+    font-size: 22px; color: var(--cream); background: #0c0816;
     border: 2px solid #5b4c7a; padding: 8px 10px; width: 100%; border-radius: 0; outline: none;
   }
   #ideaForm input:focus, #ideaForm textarea:focus { border-color: var(--gold); }
@@ -468,6 +474,7 @@
   //   update: '...'    hypes a big update (updateIcon / updateNote are optional).
   //   warning: true    players must read and accept a content warning before it opens.
   window.GAMES = [
+    { title: 'Chess',            url: 'https://tuff-stuff.github.io/chess/',               color: '#ff8fc7', scene: 'chess',     cats: ['strategy'], isNew: true, desc: 'Live online chess at any speed. Climb the leaderboard, run tournaments, or take on seven bots, then let Coach Juniper review every move.' },
     { title: 'Sled Rider',       url: 'https://tuff-stuff.github.io/snowrider/',           color: '#7fd4ff', scene: 'sled',      cats: ['action'],   isNew: true, desc: 'Sled down an endless snowy mountain. Steer around trees and rocks, hit the ramps, grab gifts and spend them on new sleds.' },
     { title: 'Ramped Up',        url: 'https://tuff-stuff.github.io/rampedup/',            color: '#b8ff2e', scene: 'bmx',       cats: ['action'],   desc: 'Open-world BMX: pull tricks off dirt jumps, a mega ramp and a downhill trail.' },
     { title: 'WW2 Strategy',     url: 'https://tuff-stuff.github.io/ww2-strategy-game/',   color: '#c9b46b', scene: 'ww2',       cats: ['strategy'], featured: true, desc: 'A map that covers the WHOLE WORLD. Command your forces across every continent and ocean.' },
@@ -745,8 +752,7 @@ let gfxMode = 'auto';
 try { gfxMode = localStorage.getItem('arcade-gfx') || 'auto'; } catch { }
 if (!(gfxMode in PRESETS) && gfxMode !== 'auto') gfxMode = 'auto';
 let q = gfxMode === 'auto' ? (isTouch ? 2 : 1) : PRESETS[gfxMode];
-const dprFor = i => LEVELS[i].dpr;
-const DPR = dprFor(q);
+const DPR = LEVELS[q].dpr;
 
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
@@ -804,18 +810,8 @@ const std = (o) => {
   if (!matCache.has(key)) matCache.set(key, new THREE.MeshStandardMaterial(o));
   return matCache.get(key);
 };
-function mesh(geo, mat, parent, x = 0, y = 0, z = 0, { cast = true, receive = true } = {}) {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = receive; (parent || scene).add(m); return m;
-}
-function textCanvas(text, { w = 512, h = 128, size = 48, color = '#fff', glowCol = '#ff4fd8', bg = null, blur = .45 } = {}) {
-  const cv = mkCanvas(w, h), c = cv.getContext('2d');
-  if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); }
-  c.font = `${size}px "Press Start 2P"`;
-  while (c.measureText(text).width > w * 0.9 && size > 8) { size -= 2; c.font = `${size}px "Press Start 2P"`; }
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.shadowColor = glowCol; c.shadowBlur = size * blur; c.fillStyle = color;
-  c.fillText(text, w / 2, h / 2 + 2); c.fillText(text, w / 2, h / 2 + 2);
-  return cv;
+function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (parent || scene).add(m); return m;
 }
 
 // soft contact shadow decal
@@ -855,11 +851,6 @@ function makeCarpet() {
   for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 34; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   c.putImageData(id, 0, 0);
   return cv;
-}
-function makeNoise(size, amt, base = 128) {
-  const cv = mkCanvas(size, size), c = cv.getContext('2d'), id = c.createImageData(size, size), d = id.data;
-  for (let i = 0; i < d.length; i += 4) { const v = base + (Math.random() - .5) * amt; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
-  c.putImageData(id, 0, 0); return cv;
 }
 
 
@@ -960,9 +951,7 @@ const poolTex = (() => {
 })();
 const poolMats = new Map();
 function lightPool(parent, color, w, d, x, z, k = .5) {
-  const key = color + k;
-  if (!poolMats.has(key)) poolMats.set(key, new THREE.MeshBasicMaterial({ map: poolTex, color: new THREE.Color(color).multiplyScalar(k), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), poolMats.get(key));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lightPoolMat(color, k));
   m.rotation.x = -Math.PI / 2; m.position.set(x, 0.009, z); m.renderOrder = 2; parent.add(m); return m;
 }
 // faint volumetric spotlight beam (for the featured machines)
@@ -982,6 +971,29 @@ function T(c, s, x, y, col, align = 'center') {
   c.fillStyle = 'rgba(0,0,0,.75)'; c.fillText(s, x + 1, y + 1); c.fillStyle = col; c.fillText(s, x, y);
 }
 const blk = (c, x, y, col) => { R(c, x, y, 8, 8, col); R(c, x, y + 7, 8, 1, 'rgba(0,0,0,.22)'); R(c, x + 7, y, 1, 7, 'rgba(0,0,0,.15)'); R(c, x + 1, y + 1, 2, 1, 'rgba(255,255,255,.2)'); };
+
+// chess piece sprites: 8×8 bitmaps, outlined once into 10×10 canvases (one per piece and colour)
+const CHESS_BITS = {
+  p: ['........', '...##...', '..####..', '...##...', '..####..', '..####..', '.######.'],
+  n: ['........', '..###...', '.#####..', '##.###..', '...###..', '..####..', '.######.'],
+  b: ['...##...', '..####..', '..#.##..', '..####..', '...##...', '..####..', '.######.'],
+  r: ['........', '.#.##.#.', '.######.', '..####..', '..####..', '..####..', '.######.'],
+  q: ['#..##..#', '.######.', '..####..', '...##...', '..####..', '..####..', '.######.'],
+  k: ['...##...', '..####..', '...##...', '.######.', '..####..', '..####..', '.######.']
+};
+const chessSprites = {};
+function chessSprite(key) {   // 'wq' = white queen
+  if (chessSprites[key]) return chessSprites[key];
+  const cv = mkCanvas(10, 10), c = cv.getContext('2d'), bits = CHESS_BITS[key[1]];
+  const [fill, edge] = key[0] === 'w' ? ['#fff6e0', '#1a1423'] : ['#2a2038', '#e8e0f5'];
+  const on = (x, y) => !!bits[y] && bits[y][x] === '#';
+  for (let y = -1; y <= 8; y++) for (let x = -1; x <= 8; x++) {
+    if (on(x, y)) R(c, x + 1, y + 1, 1, 1, fill);
+    else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) R(c, x + 1, y + 1, 1, 1, edge);
+  }
+  return chessSprites[key] = cv;
+}
+const CHESS_MOVES = [['e2', 'e4'], ['e7', 'e5'], ['f1', 'c4'], ['b8', 'c6'], ['d1', 'h5'], ['g8', 'f6'], ['h5', 'f7']];   // Scholar's Mate
 
 const SCENES = {
   miner(c, t) {
@@ -1442,6 +1454,34 @@ const SCENES = {
     for (const b of st.boom) { const r2 = 2 + b.t * 14; c.fillStyle = `rgba(255,${180 - b.t * 200 | 0},60,${1 - b.t * 2})`; c.beginPath(); c.arc(b.x, b.y, r2, 0, 7); c.fill(); }
     // the arcade adds the title bar and PRESS START; the battle table shows just the map
   },
+  chess(c, t) {
+    // a Scholar's Mate on loop: one move a second (each slides in .35s), then checkmate for 2.5s
+    const xy = sq => [40 + (sq.charCodeAt(0) - 97) * 10, 17 + (8 - sq[1]) * 10];
+    R(c, 0, 0, 160, 120, '#1a1423');
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) R(c, 40 + f * 10, 17 + r * 10, 10, 10, (r + f) % 2 ? '#769656' : '#eeeed2');
+    const k = t % 9.5, sec = Math.floor(k);
+    const sliding = sec < 7 && k - sec < .35 ? sec : -1;
+    const applied = Math.min(7, sliding >= 0 ? sec : sec + 1), mate = applied === 7;
+    const board = {};
+    [...'rnbqkbnr'].forEach((x, i) => { const f = 'abcdefgh'[i]; board[f + 1] = 'w' + x; board[f + 2] = 'wp'; board[f + 7] = 'bp'; board[f + 8] = 'b' + x; });
+    for (let i = 0; i < applied; i++) { const [a, b] = CHESS_MOVES[i]; board[b] = board[a]; delete board[a]; }
+    const lastMove = CHESS_MOVES[sliding >= 0 ? sliding : applied - 1];
+    if (lastMove) for (const sq of lastMove) { const [x, y] = xy(sq); R(c, x, y, 10, 10, 'rgba(246,246,105,.55)'); }
+    if (mate) { const [x, y] = xy('e8'); R(c, x, y, 10, 10, 'rgba(255,60,60,.7)'); }
+    const mover = sliding >= 0 ? CHESS_MOVES[sliding] : null;
+    for (const sq in board) if (!mover || sq !== mover[0]) { const [x, y] = xy(sq); c.drawImage(chessSprite(board[sq]), x, y); }
+    if (mover) {
+      const [ax, ay] = xy(mover[0]), [bx, by] = xy(mover[1]), e = 1 - Math.pow(1 - (k - sec) / .35, 2);
+      c.drawImage(chessSprite(board[mover[0]]), Math.round(ax + (bx - ax) * e), Math.round(ay + (by - ay) * e));
+    }
+    // clocks: each side's ticks down while it thinks
+    let tw = 0, tb = 0;
+    for (let i = 0; i < 7; i++) { const d = clamp(k - i, 0, 1) * 4; if (i % 2) tb += d; else tw += d; }
+    const clock = (secs, cx, y, on) => { R(c, cx - 18, y, 36, 12, on ? '#eeeed2' : '#2d2342'); T(c, '0:' + String(59 - Math.floor(secs)).padStart(2, '0'), cx, y + 2, on ? '#1a1423' : '#8f82ab'); };
+    clock(tb, 140, 20, !mate && applied % 2 === 1);
+    clock(tw, 20, 84, !mate && applied % 2 === 0);
+    if (mate && (k * 3) % 1 < .75) { R(c, 30, 50, 100, 14, 'rgba(8,6,14,.85)'); T(c, 'CHECKMATE!', 80, 53, '#ff8fc7'); }
+  },
   soon(c, t, st) {
     if (!st.n) { st.n = mkCanvas(80, 60); st.nc = st.n.getContext('2d'); st.img = st.nc.createImageData(80, 60); }
     const d = st.img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 150 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
@@ -1484,7 +1524,7 @@ function drawScreen(cab, t) {
 
 // fonts must be ready before drawing text into textures
 await Promise.race([
-  Promise.all([document.fonts.load('16px "Press Start 2P"'), document.fonts.load('20px "VT323"')]),
+  document.fonts.load('16px "Press Start 2P"'),
   new Promise(r => setTimeout(r, 3500))
 ]);
 
@@ -1802,7 +1842,7 @@ function updateInfo(force) {
   beamMat.color.copy(col).lerp(new THREE.Color('#fff4d6'), .55).multiplyScalar(.09);
   frontPool.material = lightPoolMat(g.color, .55);
 }
-function lightPoolMat(color, k) {   // the same shared materials lightPool() makes
+function lightPoolMat(color, k) {   // shared, one per colour + strength
   const key = color + k;
   if (!poolMats.has(key)) poolMats.set(key, new THREE.MeshBasicMaterial({ map: poolTex, color: new THREE.Color(color).multiplyScalar(k), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   return poolMats.get(key);
@@ -2088,7 +2128,7 @@ let qAcc = -1.5, qFrames = 0, qGood = 0, fpsAcc = 0, fpsFrames = 0, fpsOn = fals
 const qFail = LEVELS.map(() => 0);
 function applyQuality(i) {
   q = clamp(i, 0, LEVELS.length - 1);
-  const L = LEVELS[q], dpr = dprFor(q);
+  const L = LEVELS[q], dpr = L.dpr;
   renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight);
   for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== L.samples) { t.samples = L.samples; t.dispose(); }
   composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
@@ -2115,8 +2155,8 @@ $('optFps').addEventListener('change', e => { fpsOn = e.target.checked; $('fps')
 
 let last = performance.now(), screenAcc = 0, screenTick = 0;
 function frame(now) {
-  // while the game list covers everything, ~20 fps is plenty
-  if (menuOpen && !launching && now - last < 48) { requestAnimationFrame(frame); return; }
+  // ~20 fps while the game list covers everything; otherwise at most ~90, so 120/144 Hz screens don't burn twice the GPU
+  if (now - last < (menuOpen && !launching ? 48 : 11)) { requestAnimationFrame(frame); return; }
   const rawDt = (now - last) / 1000;
   const dt = Math.min(0.05, rawDt); last = now;
   const t = now / 1000;
